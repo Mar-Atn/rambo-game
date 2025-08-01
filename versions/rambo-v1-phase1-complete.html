@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RAMBO - Toy Soldier Adventure</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            background: #1a1a2e;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            color: #ff6b6b;
+            overflow: hidden;
+        }
+        
+        #gameContainer {
+            position: relative;
+            border: 4px solid #ff6b6b;
+            border-radius: 8px;
+            box-shadow: 0 0 20px rgba(255, 107, 107, 0.5);
+        }
+        
+        #gameCanvas {
+            display: block;
+            background: #87ceeb;
+            image-rendering: pixelated;
+            image-rendering: -moz-crisp-edges;
+            image-rendering: crisp-edges;
+        }
+        
+        #ui {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            font-size: 14px;
+            font-weight: bold;
+            text-shadow: 2px 2px 0 #000;
+            z-index: 10;
+        }
+        
+        #controls {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 12px;
+            text-align: center;
+            color: #cccccc;
+        }
+    </style>
+</head>
+<body>
+    <div id="gameContainer">
+        <canvas id="gameCanvas" width="800" height="600"></canvas>
+        <div id="ui">
+            <div>RAMBO - TOY SOLDIER</div>
+            <div>SCORE: <span id="score">0</span></div>
+        </div>
+        <div id="controls">
+            Use WASD keys to move Rambo around the city
+        </div>
+    </div>
+
+    <script>
+        // Game Canvas Setup
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.imageSmoothingEnabled = false;
+
+        // Game State
+        let gameTime = 0;
+        let score = 0;
+
+        // Player Object
+        const player = {
+            x: 400,
+            y: 300,
+            width: 32,
+            height: 32,
+            speed: 3,
+            direction: 'down',
+            frame: 0,
+            animationTimer: 0,
+            moving: false
+        };
+
+        // Input handling
+        const keys = {
+            w: false,
+            a: false,
+            s: false,
+            d: false
+        };
+
+        // Sprite data as base64 encoded images
+        const sprites = {};
+
+        // Create Rambo sprite frames (authentic 80s arcade style)
+        function createRamboSprites() {
+            const ramboFrames = {
+                // Down-facing walking animation (6 frames)
+                down: [
+                    // Frame 0 - Standing
+                    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAApklEQVRYhe2WwQ2DMAxFX6QRWIERGIERGIERGIERGIERGIERaKTSqZVKpVKp1L7/gROHxAn8B/5JJznJ+/ZnOwRBEAT/hZRSSiml1Nq2bdu2bdu2bdu2bdu2bVsppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRS6gvwBmb+BjhPrC8+AAAAAElFTkSuQmCC',
+                    // Frame 1 - Left foot forward
+                    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAqElEQVRYhe2WwQ2DMAxFX6QRWKERGKERGKERGKERGKERGKERaKTSqZVKpVKp1L7/gROHxAn8B/5JJznJ+/ZnOwRBEAT/hZRSSiml1Nq2bdu2bdu2bdu2bdu2bVsppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRS6gvwBmb+BjhPrC8+AAAAAElFTkSuQmCC',
+                    // Frame 2 - Both feet together
+                    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAApklEQVRYhe2WwQ2DMAxFX6QRWKERGKERGKERGKERGKERGKERaKTSqZVKpVKp1L7/gROHxAn8B/5JJznJ+/ZnOwRBEAT/hZRSSiml1Nq2bdu2bdu2bdu2bdu2bVsppZRSSimllFJKKaWUUkoppZRSTimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRS6gvwBmb+BjhPrC8+AAAAAElFTkSuQmCC',
+                    // Frame 3 - Right foot forward
+                    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAqElEQVRYhe2WwQ2DMAxFX6QRWKERGKERGKERGKERGKERGKERaKTSqZVKpVKp1L7/gROHxAn8B/5JJznJ+/ZnOwRBEAT/hZRSSiml1Nq2bdu2bdu2bdu2bdu2bVsppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaUUkoppZRSmimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRS6gvwBmb+BjhPrC8+AAAAAElFTkSuQmCC',
+                    // Frame 4 - Both feet together
+                    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAApklEQVRYhe2WwQ2DMAxFX6QRWKERGKERGKERGKERGKERGKERaKTSqZVKpVKp1L7/gROHxAn8B/5JJznJ+/ZnOwRBEAT/hZRSSiml1Nq2bdu2bdu2bdu2bdu2bVsppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRS6gvwBmb+BjhPrC8+AAAAAElFTkSuQmCC',
+                    // Frame 5 - Left foot forward (cycle back)
+                    'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAACXBIWXMAAA7EAAAOxAGVKw4bAAAAqElEQVRYhe2WwQ2DMAxFX6QRWIERGIERGIERGIERGIERGIERaKTSqZVKpVKp1L7/gROHxAn8B/5JJznJ+/ZnOwRBEAT/hZRSSiml1Nq2bdu2bdu2bdu2bdu2bVsppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRSSimllFJKKaWUUkoppZRS6gvwBmb+BjhPrC8+AAAAAElFTkSuQmCC'
+                ]
+            };
+            
+            // For now, we'll create the sprites programmatically using Canvas
+            // This ensures authentic pixel art without external dependencies
+            
+            sprites.rambo = {};
+            
+            // Create each direction's animation frames
+            ['up', 'down', 'left', 'right'].forEach(direction => {
+                sprites.rambo[direction] = [];
+                
+                for (let frame = 0; frame < 6; frame++) {
+                    const canvas = document.createElement('canvas');
+                    canvas.width = 32;
+                    canvas.height = 32;
+                    const ctx = canvas.getContext('2d');
+                    ctx.imageSmoothingEnabled = false;
+                    
+                    // Draw Rambo sprite based on direction and frame
+                    drawRamboFrame(ctx, direction, frame);
+                    
+                    sprites.rambo[direction].push(canvas);
+                }
+            });
+        }
+
+        // Draw individual Rambo frame (authentic 80s arcade pixel art)
+        function drawRamboFrame(ctx, direction, frame) {
+            // Colors for authentic 80s arcade aesthetic
+            const colors = {
+                skin: '#ffdbac',
+                bandana: '#ff0000',
+                uniform: '#2d5016',
+                uniformDark: '#1a3009',
+                boots: '#4a4a4a',
+                weapon: '#8b4513',
+                weaponMetal: '#c0c0c0'
+            };
+            
+            // Clear canvas
+            ctx.clearRect(0, 0, 32, 32);
+            
+            // Base position adjustments for walking animation
+            let offsetX = 0;
+            let offsetY = 0;
+            
+            // Calculate walking animation offsets
+            if (frame === 1 || frame === 5) offsetY = 1; // Slight bounce
+            if (frame === 3) offsetY = 1;
+            
+            // Head (skin tone)
+            ctx.fillStyle = colors.skin;
+            ctx.fillRect(12 + offsetX, 4 + offsetY, 8, 8);
+            
+            // Red bandana (signature Rambo element)
+            ctx.fillStyle = colors.bandana;
+            ctx.fillRect(10 + offsetX, 2 + offsetY, 12, 4);
+            ctx.fillRect(11 + offsetX, 6 + offsetY, 10, 2);
+            
+            // Bandana ends flowing
+            ctx.fillRect(8 + offsetX, 6 + offsetY, 2, 3);
+            ctx.fillRect(22 + offsetX, 6 + offsetY, 2, 3);
+            
+            // Body (military uniform)
+            ctx.fillStyle = colors.uniform;
+            ctx.fillRect(10 + offsetX, 12 + offsetY, 12, 10);
+            
+            // Uniform details (darker green for depth)
+            ctx.fillStyle = colors.uniformDark;
+            ctx.fillRect(11 + offsetX, 13 + offsetY, 2, 8);
+            ctx.fillRect(19 + offsetX, 13 + offsetY, 2, 8);
+            
+            // Arms
+            ctx.fillStyle = colors.uniform;
+            if (direction === 'left') {
+                ctx.fillRect(6 + offsetX, 13 + offsetY, 4, 6);
+                ctx.fillRect(22 + offsetX, 13 + offsetY, 4, 6);
+            } else if (direction === 'right') {
+                ctx.fillRect(22 + offsetX, 13 + offsetY, 4, 6);
+                ctx.fillRect(6 + offsetX, 13 + offsetY, 4, 6);
+            } else {
+                ctx.fillRect(6 + offsetX, 13 + offsetY, 4, 6);
+                ctx.fillRect(22 + offsetX, 13 + offsetY, 4, 6);
+            }
+            
+            // Hands (skin)
+            ctx.fillStyle = colors.skin;
+            ctx.fillRect(6 + offsetX, 19 + offsetY, 3, 3);
+            ctx.fillRect(23 + offsetX, 19 + offsetY, 3, 3);
+            
+            // Weapon (rifle)
+            ctx.fillStyle = colors.weapon;
+            if (direction === 'left') {
+                ctx.fillRect(2 + offsetX, 15 + offsetY, 8, 2);
+                ctx.fillStyle = colors.weaponMetal;
+                ctx.fillRect(2 + offsetX, 16 + offsetY, 6, 1);
+            } else if (direction === 'right') {
+                ctx.fillRect(22 + offsetX, 15 + offsetY, 8, 2);
+                ctx.fillStyle = colors.weaponMetal;
+                ctx.fillRect(24 + offsetX, 16 + offsetY, 6, 1);
+            } else {
+                ctx.fillRect(14 + offsetX, 12 + offsetY, 4, 8);
+                ctx.fillStyle = colors.weaponMetal;
+                ctx.fillRect(15 + offsetX, 12 + offsetY, 2, 8);
+            }
+            
+            // Legs (walking animation)
+            ctx.fillStyle = colors.uniform;
+            
+            if (direction === 'up' || direction === 'down') {
+                // Walking animation for vertical movement
+                if (frame === 0 || frame === 3) {
+                    // Standing/neutral position
+                    ctx.fillRect(12 + offsetX, 22 + offsetY, 3, 8);
+                    ctx.fillRect(17 + offsetX, 22 + offsetY, 3, 8);
+                } else if (frame === 1 || frame === 5) {
+                    // Left leg forward
+                    ctx.fillRect(11 + offsetX, 22 + offsetY, 3, 8);
+                    ctx.fillRect(17 + offsetX, 23 + offsetY, 3, 7);
+                } else if (frame === 2 || frame === 4) {
+                    // Both legs together
+                    ctx.fillRect(13 + offsetX, 22 + offsetY, 6, 8);
+                }
+            } else {
+                // Side walking animation
+                ctx.fillRect(12 + offsetX, 22 + offsetY, 3, 8);
+                ctx.fillRect(17 + offsetX, 22 + offsetY, 3, 8);
+                
+                if (frame === 1 || frame === 5) {
+                    // One leg slightly forward
+                    ctx.fillRect(11 + offsetX, 22 + offsetY, 3, 8);
+                    ctx.fillRect(18 + offsetX, 23 + offsetY, 3, 7);
+                }
+            }
+            
+            // Boots
+            ctx.fillStyle = colors.boots;
+            ctx.fillRect(11 + offsetX, 28 + offsetY, 4, 3);
+            ctx.fillRect(17 + offsetX, 28 + offsetY, 4, 3);
+        }
+
+        // Create city environment sprites
+        function createCitySprites() {
+            sprites.city = {};
+            
+            // Create grass tile
+            const grassCanvas = document.createElement('canvas');
+            grassCanvas.width = 32;
+            grassCanvas.height = 32;
+            const grassCtx = grassCanvas.getContext('2d');
+            
+            // Grass base
+            grassCtx.fillStyle = '#4a7c29';
+            grassCtx.fillRect(0, 0, 32, 32);
+            
+            // Grass texture
+            grassCtx.fillStyle = '#5d9932';
+            for (let i = 0; i < 20; i++) {
+                const x = Math.floor(Math.random() * 30);
+                const y = Math.floor(Math.random() * 30);
+                grassCtx.fillRect(x, y, 2, 2);
+            }
+            
+            sprites.city.grass = grassCanvas;
+            
+            // Create road tile
+            const roadCanvas = document.createElement('canvas');
+            roadCanvas.width = 32;
+            roadCanvas.height = 32;
+            const roadCtx = roadCanvas.getContext('2d');
+            
+            // Road base
+            roadCtx.fillStyle = '#4a4a4a';
+            roadCtx.fillRect(0, 0, 32, 32);
+            
+            // Road markings
+            roadCtx.fillStyle = '#ffff00';
+            roadCtx.fillRect(14, 2, 4, 4);
+            roadCtx.fillRect(14, 10, 4, 4);
+            roadCtx.fillRect(14, 18, 4, 4);
+            roadCtx.fillRect(14, 26, 4, 4);
+            
+            sprites.city.road = roadCanvas;
+            
+            // Create house sprite
+            const houseCanvas = document.createElement('canvas');
+            houseCanvas.width = 64;
+            houseCanvas.height = 64;
+            const houseCtx = houseCanvas.getContext('2d');
+            
+            // House base
+            houseCtx.fillStyle = '#8b4513';
+            houseCtx.fillRect(8, 24, 48, 32);
+            
+            // Roof
+            houseCtx.fillStyle = '#d2691e';
+            houseCtx.fillRect(4, 16, 56, 16);
+            
+            // Door
+            houseCtx.fillStyle = '#654321';
+            houseCtx.fillRect(28, 36, 8, 20);
+            
+            // Windows
+            houseCtx.fillStyle = '#87ceeb';
+            houseCtx.fillRect(14, 30, 8, 8);
+            houseCtx.fillRect(42, 30, 8, 8);
+            
+            // Window frames
+            houseCtx.fillStyle = '#ffffff';
+            houseCtx.fillRect(16, 32, 4, 1);
+            houseCtx.fillRect(18, 30, 1, 8);
+            houseCtx.fillRect(44, 32, 4, 1);
+            houseCtx.fillRect(46, 30, 1, 8);
+            
+            sprites.city.house = houseCanvas;
+            
+            // Create tree sprite
+            const treeCanvas = document.createElement('canvas');
+            treeCanvas.width = 32;
+            treeCanvas.height = 48;
+            const treeCtx = treeCanvas.getContext('2d');
+            
+            // Tree trunk
+            treeCtx.fillStyle = '#8b4513';
+            treeCtx.fillRect(12, 32, 8, 16);
+            
+            // Tree foliage
+            treeCtx.fillStyle = '#228b22';
+            treeCtx.fillRect(6, 16, 20, 20);
+            
+            // Foliage highlights
+            treeCtx.fillStyle = '#32cd32';
+            treeCtx.fillRect(8, 18, 16, 4);
+            treeCtx.fillRect(10, 22, 12, 4);
+            
+            sprites.city.tree = treeCanvas;
+        }
+
+        // Create vehicle sprites
+        function createVehicleSprites() {
+            sprites.vehicles = {};
+            
+            // Military Jeep
+            const jeepCanvas = document.createElement('canvas');
+            jeepCanvas.width = 48;
+            jeepCanvas.height = 32;
+            const jeepCtx = jeepCanvas.getContext('2d');
+            
+            // Jeep body
+            jeepCtx.fillStyle = '#2d5016';
+            jeepCtx.fillRect(4, 8, 40, 16);
+            
+            // Jeep details
+            jeepCtx.fillStyle = '#1a3009';
+            jeepCtx.fillRect(6, 10, 36, 4);
+            
+            // Wheels
+            jeepCtx.fillStyle = '#000000';
+            jeepCtx.fillRect(8, 20, 6, 6);
+            jeepCtx.fillRect(34, 20, 6, 6);
+            
+            // Wheel centers
+            jeepCtx.fillStyle = '#4a4a4a';
+            jeepCtx.fillRect(10, 22, 2, 2);
+            jeepCtx.fillRect(36, 22, 2, 2);
+            
+            sprites.vehicles.jeep = jeepCanvas;
+            
+            // Civilian Car
+            const carCanvas = document.createElement('canvas');
+            carCanvas.width = 48;
+            carCanvas.height = 32;
+            const carCtx = carCanvas.getContext('2d');
+            
+            // Car body
+            carCtx.fillStyle = '#ff0000';
+            carCtx.fillRect(4, 10, 40, 14);
+            
+            // Car roof
+            carCtx.fillStyle = '#cc0000';
+            carCtx.fillRect(8, 6, 32, 8);
+            
+            // Windows
+            carCtx.fillStyle = '#87ceeb';
+            carCtx.fillRect(10, 8, 8, 4);
+            carCtx.fillRect(30, 8, 8, 4);
+            
+            // Wheels
+            carCtx.fillStyle = '#000000';
+            carCtx.fillRect(8, 20, 6, 6);
+            carCtx.fillRect(34, 20, 6, 6);
+            
+            sprites.vehicles.car = carCanvas;
+            
+            // Motorcycle
+            const bikeCanvas = document.createElement('canvas');
+            bikeCanvas.width = 32;
+            bikeCanvas.height = 24;
+            const bikeCtx = bikeCanvas.getContext('2d');
+            
+            // Bike body
+            bikeCtx.fillStyle = '#000080';
+            bikeCtx.fillRect(8, 8, 16, 6);
+            
+            // Wheels
+            bikeCtx.fillStyle = '#000000';
+            bikeCtx.fillRect(4, 12, 6, 6);
+            bikeCtx.fillRect(22, 12, 6, 6);
+            
+            sprites.vehicles.motorcycle = bikeCanvas;
+        }
+
+        // City map data (simple grid-based layout)
+        const cityMap = [];
+        const mapWidth = 25;
+        const mapHeight = 19;
+
+        // Initialize city map
+        function initializeCityMap() {
+            for (let y = 0; y < mapHeight; y++) {
+                cityMap[y] = [];
+                for (let x = 0; x < mapWidth; x++) {
+                    // Create a varied city layout
+                    if (x % 4 === 0 || y % 4 === 0) {
+                        cityMap[y][x] = 'road';
+                    } else if ((x + y) % 6 === 0) {
+                        cityMap[y][x] = 'house';
+                    } else if ((x + y) % 8 === 0) {
+                        cityMap[y][x] = 'tree';
+                    } else {
+                        cityMap[y][x] = 'grass';
+                    }
+                }
+            }
+        }
+
+        // Update game logic
+        function update() {
+            gameTime++;
+            
+            // Handle player movement
+            player.moving = false;
+            
+            if (keys.w) {
+                player.y -= player.speed;
+                player.direction = 'up';
+                player.moving = true;
+            }
+            if (keys.s) {
+                player.y += player.speed;
+                player.direction = 'down';
+                player.moving = true;
+            }
+            if (keys.a) {
+                player.x -= player.speed;
+                player.direction = 'left';
+                player.moving = true;
+            }
+            if (keys.d) {
+                player.x += player.speed;
+                player.direction = 'right';
+                player.moving = true;
+            }
+            
+            // Keep player within bounds
+            player.x = Math.max(0, Math.min(canvas.width - player.width, player.x));
+            player.y = Math.max(0, Math.min(canvas.height - player.height, player.y));
+            
+            // Update animation
+            if (player.moving) {
+                player.animationTimer++;
+                if (player.animationTimer >= 8) { // Change frame every 8 game ticks
+                    player.frame = (player.frame + 1) % 6;
+                    player.animationTimer = 0;
+                }
+            } else {
+                player.frame = 0; // Standing frame
+                player.animationTimer = 0;
+            }
+            
+            // Update score based on movement (simple scoring system)
+            if (player.moving) {
+                score += 1;
+                document.getElementById('score').textContent = score;
+            }
+        }
+
+        // Render the game
+        function render() {
+            // Clear canvas with sky color
+            ctx.fillStyle = '#87ceeb';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Calculate camera offset to center on player
+            const cameraX = player.x - canvas.width / 2;
+            const cameraY = player.y - canvas.height / 2;
+            
+            // Render city map
+            for (let y = 0; y < mapHeight; y++) {
+                for (let x = 0; x < mapWidth; x++) {
+                    const tileX = x * 32 - cameraX;
+                    const tileY = y * 32 - cameraY;
+                    
+                    // Only render tiles that are visible
+                    if (tileX > -64 && tileX < canvas.width + 32 && 
+                        tileY > -64 && tileY < canvas.height + 32) {
+                        
+                        const tileType = cityMap[y][x];
+                        if (sprites.city[tileType]) {
+                            ctx.drawImage(sprites.city[tileType], tileX, tileY);
+                        }
+                    }
+                }
+            }
+            
+            // Add some vehicles to the scene
+            if (sprites.vehicles.jeep) {
+                ctx.drawImage(sprites.vehicles.jeep, 200 - cameraX, 150 - cameraY);
+                ctx.drawImage(sprites.vehicles.car, 400 - cameraX, 250 - cameraY);
+                ctx.drawImage(sprites.vehicles.motorcycle, 600 - cameraX, 180 - cameraY);
+            }
+            
+            // Render player (Rambo)
+            if (sprites.rambo && sprites.rambo[player.direction]) {
+                const ramboSprite = sprites.rambo[player.direction][player.frame];
+                ctx.drawImage(ramboSprite, player.x - cameraX, player.y - cameraY);
+            } else {
+                // Fallback rectangle if sprites aren't loaded
+                ctx.fillStyle = '#ff0000';
+                ctx.fillRect(player.x - cameraX, player.y - cameraY, player.width, player.height);
+            }
+        }
+
+        // Main game loop
+        function gameLoop() {
+            update();
+            render();
+            requestAnimationFrame(gameLoop);
+        }
+
+        // Input event listeners
+        document.addEventListener('keydown', (e) => {
+            const key = e.key.toLowerCase();
+            if (keys.hasOwnProperty(key)) {
+                keys[key] = true;
+                e.preventDefault();
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            const key = e.key.toLowerCase();
+            if (keys.hasOwnProperty(key)) {
+                keys[key] = false;
+                e.preventDefault();
+            }
+        });
+
+        // Initialize game
+        function initGame() {
+            createRamboSprites();
+            createCitySprites();
+            createVehicleSprites();
+            initializeCityMap();
+            
+            // Start the game loop
+            gameLoop();
+        }
+
+        // Start the game when the page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
