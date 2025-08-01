@@ -80,8 +80,8 @@
         const player = {
             x: 400,
             y: 300,
-            width: 32,
-            height: 32,
+            width: 48,
+            height: 48,
             speed: 3,
             direction: 'down',
             frame: 0,
@@ -131,8 +131,8 @@
                 
                 for (let frame = 0; frame < 6; frame++) {
                     const canvas = document.createElement('canvas');
-                    canvas.width = 32;
-                    canvas.height = 32;
+                    canvas.width = 48;
+                    canvas.height = 48;
                     const ctx = canvas.getContext('2d');
                     ctx.imageSmoothingEnabled = false;
                     
@@ -149,16 +149,23 @@
             // Colors for authentic 80s arcade aesthetic
             const colors = {
                 skin: '#ffdbac',
+                skinDark: '#e6c49a',
                 bandana: '#ff0000',
+                bandanaDark: '#cc0000',
                 uniform: '#2d5016',
                 uniformDark: '#1a3009',
+                uniformLight: '#3a6b1d',
                 boots: '#4a4a4a',
+                bootsDark: '#2a2a2a',
                 weapon: '#8b4513',
-                weaponMetal: '#c0c0c0'
+                weaponMetal: '#c0c0c0',
+                weaponMetalDark: '#a0a0a0',
+                hair: '#654321',
+                belt: '#8b4513'
             };
             
             // Clear canvas
-            ctx.clearRect(0, 0, 32, 32);
+            ctx.clearRect(0, 0, 48, 48);
             
             // Base position adjustments for walking animation
             let offsetX = 0;
@@ -168,95 +175,154 @@
             if (frame === 1 || frame === 5) offsetY = 1; // Slight bounce
             if (frame === 3) offsetY = 1;
             
-            // Head (skin tone)
+            // Scale factor for larger sprite (48x48 vs 32x32)
+            const scale = 1.5;
+            
+            // Head (skin tone) - larger and more detailed
             ctx.fillStyle = colors.skin;
-            ctx.fillRect(12 + offsetX, 4 + offsetY, 8, 8);
+            ctx.fillRect(Math.floor((12 + offsetX) * scale), Math.floor((4 + offsetY) * scale), Math.floor(12 * scale), Math.floor(12 * scale));
             
-            // Red bandana (signature Rambo element)
+            // Head shading
+            ctx.fillStyle = colors.skinDark;
+            ctx.fillRect(Math.floor((20 + offsetX) * scale), Math.floor((6 + offsetY) * scale), Math.floor(4 * scale), Math.floor(8 * scale));
+            
+            // Hair/sides
+            ctx.fillStyle = colors.hair;
+            ctx.fillRect(Math.floor((10 + offsetX) * scale), Math.floor((6 + offsetY) * scale), Math.floor(2 * scale), Math.floor(6 * scale));
+            ctx.fillRect(Math.floor((22 + offsetX) * scale), Math.floor((6 + offsetY) * scale), Math.floor(2 * scale), Math.floor(6 * scale));
+            
+            // Red bandana (signature Rambo element) - more detailed
             ctx.fillStyle = colors.bandana;
-            ctx.fillRect(10 + offsetX, 2 + offsetY, 12, 4);
-            ctx.fillRect(11 + offsetX, 6 + offsetY, 10, 2);
+            ctx.fillRect(Math.floor((8 + offsetX) * scale), Math.floor((2 + offsetY) * scale), Math.floor(16 * scale), Math.floor(6 * scale));
             
-            // Bandana ends flowing
-            ctx.fillRect(8 + offsetX, 6 + offsetY, 2, 3);
-            ctx.fillRect(22 + offsetX, 6 + offsetY, 2, 3);
+            // Bandana shading
+            ctx.fillStyle = colors.bandanaDark;
+            ctx.fillRect(Math.floor((10 + offsetX) * scale), Math.floor((4 + offsetY) * scale), Math.floor(12 * scale), Math.floor(2 * scale));
             
-            // Body (military uniform)
+            // Bandana ends flowing - more detailed
+            ctx.fillStyle = colors.bandana;
+            ctx.fillRect(Math.floor((6 + offsetX) * scale), Math.floor((8 + offsetY) * scale), Math.floor(3 * scale), Math.floor(4 * scale));
+            ctx.fillRect(Math.floor((23 + offsetX) * scale), Math.floor((8 + offsetY) * scale), Math.floor(3 * scale), Math.floor(4 * scale));
+            
+            // Body (military uniform) - larger and more detailed
             ctx.fillStyle = colors.uniform;
-            ctx.fillRect(10 + offsetX, 12 + offsetY, 12, 10);
+            ctx.fillRect(Math.floor((8 + offsetX) * scale), Math.floor((16 + offsetY) * scale), Math.floor(16 * scale), Math.floor(14 * scale));
             
             // Uniform details (darker green for depth)
             ctx.fillStyle = colors.uniformDark;
-            ctx.fillRect(11 + offsetX, 13 + offsetY, 2, 8);
-            ctx.fillRect(19 + offsetX, 13 + offsetY, 2, 8);
+            ctx.fillRect(Math.floor((9 + offsetX) * scale), Math.floor((17 + offsetY) * scale), Math.floor(3 * scale), Math.floor(12 * scale));
+            ctx.fillRect(Math.floor((20 + offsetX) * scale), Math.floor((17 + offsetY) * scale), Math.floor(3 * scale), Math.floor(12 * scale));
             
-            // Arms
+            // Belt
+            ctx.fillStyle = colors.belt;
+            ctx.fillRect(Math.floor((8 + offsetX) * scale), Math.floor((22 + offsetY) * scale), Math.floor(16 * scale), Math.floor(2 * scale));
+            
+            // Uniform highlights
+            ctx.fillStyle = colors.uniformLight;
+            ctx.fillRect(Math.floor((10 + offsetX) * scale), Math.floor((18 + offsetY) * scale), Math.floor(2 * scale), Math.floor(10 * scale));
+            ctx.fillRect(Math.floor((18 + offsetX) * scale), Math.floor((18 + offsetY) * scale), Math.floor(2 * scale), Math.floor(10 * scale));
+            
+            // Arms - more detailed and positioned
             ctx.fillStyle = colors.uniform;
             if (direction === 'left') {
-                ctx.fillRect(6 + offsetX, 13 + offsetY, 4, 6);
-                ctx.fillRect(22 + offsetX, 13 + offsetY, 4, 6);
+                ctx.fillRect(Math.floor((2 + offsetX) * scale), Math.floor((17 + offsetY) * scale), Math.floor(6 * scale), Math.floor(10 * scale));
+                ctx.fillRect(Math.floor((24 + offsetX) * scale), Math.floor((17 + offsetY) * scale), Math.floor(6 * scale), Math.floor(10 * scale));
             } else if (direction === 'right') {
-                ctx.fillRect(22 + offsetX, 13 + offsetY, 4, 6);
-                ctx.fillRect(6 + offsetX, 13 + offsetY, 4, 6);
+                ctx.fillRect(Math.floor((24 + offsetX) * scale), Math.floor((17 + offsetY) * scale), Math.floor(6 * scale), Math.floor(10 * scale));
+                ctx.fillRect(Math.floor((2 + offsetX) * scale), Math.floor((17 + offsetY) * scale), Math.floor(6 * scale), Math.floor(10 * scale));
             } else {
-                ctx.fillRect(6 + offsetX, 13 + offsetY, 4, 6);
-                ctx.fillRect(22 + offsetX, 13 + offsetY, 4, 6);
+                ctx.fillRect(Math.floor((2 + offsetX) * scale), Math.floor((17 + offsetY) * scale), Math.floor(6 * scale), Math.floor(10 * scale));
+                ctx.fillRect(Math.floor((24 + offsetX) * scale), Math.floor((17 + offsetY) * scale), Math.floor(6 * scale), Math.floor(10 * scale));
             }
             
-            // Hands (skin)
-            ctx.fillStyle = colors.skin;
-            ctx.fillRect(6 + offsetX, 19 + offsetY, 3, 3);
-            ctx.fillRect(23 + offsetX, 19 + offsetY, 3, 3);
+            // Arm shading
+            ctx.fillStyle = colors.uniformDark;
+            ctx.fillRect(Math.floor((3 + offsetX) * scale), Math.floor((18 + offsetY) * scale), Math.floor(2 * scale), Math.floor(8 * scale));
+            ctx.fillRect(Math.floor((27 + offsetX) * scale), Math.floor((18 + offsetY) * scale), Math.floor(2 * scale), Math.floor(8 * scale));
             
-            // Weapon (rifle)
+            // Hands (skin) - larger
+            ctx.fillStyle = colors.skin;
+            ctx.fillRect(Math.floor((2 + offsetX) * scale), Math.floor((27 + offsetY) * scale), Math.floor(4 * scale), Math.floor(4 * scale));
+            ctx.fillRect(Math.floor((26 + offsetX) * scale), Math.floor((27 + offsetY) * scale), Math.floor(4 * scale), Math.floor(4 * scale));
+            
+            // Hand shading
+            ctx.fillStyle = colors.skinDark;
+            ctx.fillRect(Math.floor((4 + offsetX) * scale), Math.floor((29 + offsetY) * scale), Math.floor(2 * scale), Math.floor(2 * scale));
+            ctx.fillRect(Math.floor((28 + offsetX) * scale), Math.floor((29 + offsetY) * scale), Math.floor(2 * scale), Math.floor(2 * scale));
+            
+            // Weapon (rifle) - larger and more detailed
             ctx.fillStyle = colors.weapon;
             if (direction === 'left') {
-                ctx.fillRect(2 + offsetX, 15 + offsetY, 8, 2);
+                // Rifle body
+                ctx.fillRect(Math.floor((-2 + offsetX) * scale), Math.floor((20 + offsetY) * scale), Math.floor(12 * scale), Math.floor(3 * scale));
+                // Barrel
                 ctx.fillStyle = colors.weaponMetal;
-                ctx.fillRect(2 + offsetX, 16 + offsetY, 6, 1);
+                ctx.fillRect(Math.floor((-2 + offsetX) * scale), Math.floor((21 + offsetY) * scale), Math.floor(10 * scale), Math.floor(1 * scale));
+                // Stock
+                ctx.fillStyle = colors.weapon;
+                ctx.fillRect(Math.floor((8 + offsetX) * scale), Math.floor((18 + offsetY) * scale), Math.floor(4 * scale), Math.floor(6 * scale));
             } else if (direction === 'right') {
-                ctx.fillRect(22 + offsetX, 15 + offsetY, 8, 2);
+                // Rifle body
+                ctx.fillRect(Math.floor((22 + offsetX) * scale), Math.floor((20 + offsetY) * scale), Math.floor(12 * scale), Math.floor(3 * scale));
+                // Barrel
                 ctx.fillStyle = colors.weaponMetal;
-                ctx.fillRect(24 + offsetX, 16 + offsetY, 6, 1);
+                ctx.fillRect(Math.floor((24 + offsetX) * scale), Math.floor((21 + offsetY) * scale), Math.floor(10 * scale), Math.floor(1 * scale));
+                // Stock
+                ctx.fillStyle = colors.weapon;
+                ctx.fillRect(Math.floor((20 + offsetX) * scale), Math.floor((18 + offsetY) * scale), Math.floor(4 * scale), Math.floor(6 * scale));
             } else {
-                ctx.fillRect(14 + offsetX, 12 + offsetY, 4, 8);
+                // Vertical rifle
+                ctx.fillRect(Math.floor((20 + offsetX) * scale), Math.floor((14 + offsetY) * scale), Math.floor(6 * scale), Math.floor(12 * scale));
                 ctx.fillStyle = colors.weaponMetal;
-                ctx.fillRect(15 + offsetX, 12 + offsetY, 2, 8);
+                ctx.fillRect(Math.floor((21 + offsetX) * scale), Math.floor((14 + offsetY) * scale), Math.floor(4 * scale), Math.floor(12 * scale));
+                // Weapon details
+                ctx.fillStyle = colors.weaponMetalDark;
+                ctx.fillRect(Math.floor((22 + offsetX) * scale), Math.floor((16 + offsetY) * scale), Math.floor(2 * scale), Math.floor(8 * scale));
             }
             
-            // Legs (walking animation)
+            // Legs (walking animation) - larger and more detailed
             ctx.fillStyle = colors.uniform;
             
             if (direction === 'up' || direction === 'down') {
                 // Walking animation for vertical movement
                 if (frame === 0 || frame === 3) {
                     // Standing/neutral position
-                    ctx.fillRect(12 + offsetX, 22 + offsetY, 3, 8);
-                    ctx.fillRect(17 + offsetX, 22 + offsetY, 3, 8);
+                    ctx.fillRect(Math.floor((12 + offsetX) * scale), Math.floor((30 + offsetY) * scale), Math.floor(5 * scale), Math.floor(12 * scale));
+                    ctx.fillRect(Math.floor((19 + offsetX) * scale), Math.floor((30 + offsetY) * scale), Math.floor(5 * scale), Math.floor(12 * scale));
                 } else if (frame === 1 || frame === 5) {
                     // Left leg forward
-                    ctx.fillRect(11 + offsetX, 22 + offsetY, 3, 8);
-                    ctx.fillRect(17 + offsetX, 23 + offsetY, 3, 7);
+                    ctx.fillRect(Math.floor((11 + offsetX) * scale), Math.floor((30 + offsetY) * scale), Math.floor(5 * scale), Math.floor(12 * scale));
+                    ctx.fillRect(Math.floor((19 + offsetX) * scale), Math.floor((31 + offsetY) * scale), Math.floor(5 * scale), Math.floor(11 * scale));
                 } else if (frame === 2 || frame === 4) {
                     // Both legs together
-                    ctx.fillRect(13 + offsetX, 22 + offsetY, 6, 8);
+                    ctx.fillRect(Math.floor((14 + offsetX) * scale), Math.floor((30 + offsetY) * scale), Math.floor(8 * scale), Math.floor(12 * scale));
                 }
             } else {
                 // Side walking animation
-                ctx.fillRect(12 + offsetX, 22 + offsetY, 3, 8);
-                ctx.fillRect(17 + offsetX, 22 + offsetY, 3, 8);
+                ctx.fillRect(Math.floor((12 + offsetX) * scale), Math.floor((30 + offsetY) * scale), Math.floor(5 * scale), Math.floor(12 * scale));
+                ctx.fillRect(Math.floor((19 + offsetX) * scale), Math.floor((30 + offsetY) * scale), Math.floor(5 * scale), Math.floor(12 * scale));
                 
                 if (frame === 1 || frame === 5) {
                     // One leg slightly forward
-                    ctx.fillRect(11 + offsetX, 22 + offsetY, 3, 8);
-                    ctx.fillRect(18 + offsetX, 23 + offsetY, 3, 7);
+                    ctx.fillRect(Math.floor((11 + offsetX) * scale), Math.floor((30 + offsetY) * scale), Math.floor(5 * scale), Math.floor(12 * scale));
+                    ctx.fillRect(Math.floor((20 + offsetX) * scale), Math.floor((31 + offsetY) * scale), Math.floor(5 * scale), Math.floor(11 * scale));
                 }
             }
             
-            // Boots
+            // Leg shading
+            ctx.fillStyle = colors.uniformDark;
+            ctx.fillRect(Math.floor((13 + offsetX) * scale), Math.floor((32 + offsetY) * scale), Math.floor(2 * scale), Math.floor(8 * scale));
+            ctx.fillRect(Math.floor((21 + offsetX) * scale), Math.floor((32 + offsetY) * scale), Math.floor(2 * scale), Math.floor(8 * scale));
+            
+            // Boots - larger and more detailed
             ctx.fillStyle = colors.boots;
-            ctx.fillRect(11 + offsetX, 28 + offsetY, 4, 3);
-            ctx.fillRect(17 + offsetX, 28 + offsetY, 4, 3);
+            ctx.fillRect(Math.floor((10 + offsetX) * scale), Math.floor((40 + offsetY) * scale), Math.floor(7 * scale), Math.floor(4 * scale));
+            ctx.fillRect(Math.floor((19 + offsetX) * scale), Math.floor((40 + offsetY) * scale), Math.floor(7 * scale), Math.floor(4 * scale));
+            
+            // Boot shading
+            ctx.fillStyle = colors.bootsDark;
+            ctx.fillRect(Math.floor((12 + offsetX) * scale), Math.floor((42 + offsetY) * scale), Math.floor(3 * scale), Math.floor(2 * scale));
+            ctx.fillRect(Math.floor((21 + offsetX) * scale), Math.floor((42 + offsetY) * scale), Math.floor(3 * scale), Math.floor(2 * scale));
         }
 
         // Create city environment sprites
@@ -283,42 +349,216 @@
             
             sprites.city.grass = grassCanvas;
             
-            // Create road tile
-            const roadCanvas = document.createElement('canvas');
-            roadCanvas.width = 32;
-            roadCanvas.height = 32;
-            const roadCtx = roadCanvas.getContext('2d');
+            // Create dirt/sandy terrain
+            const dirtCanvas = document.createElement('canvas');
+            dirtCanvas.width = 32;
+            dirtCanvas.height = 32;
+            const dirtCtx = dirtCanvas.getContext('2d');
+            
+            // Dirt base
+            dirtCtx.fillStyle = '#daa520';
+            dirtCtx.fillRect(0, 0, 32, 32);
+            
+            // Dirt texture
+            dirtCtx.fillStyle = '#cd853f';
+            for (let i = 0; i < 15; i++) {
+                const x = Math.floor(Math.random() * 30);
+                const y = Math.floor(Math.random() * 30);
+                dirtCtx.fillRect(x, y, 2, 2);
+            }
+            
+            // Some darker patches
+            dirtCtx.fillStyle = '#b8860b';
+            for (let i = 0; i < 8; i++) {
+                const x = Math.floor(Math.random() * 28);
+                const y = Math.floor(Math.random() * 28);
+                dirtCtx.fillRect(x, y, 3, 3);
+            }
+            
+            sprites.city.dirt = dirtCanvas;
+            
+            // Create water/pond terrain
+            const waterCanvas = document.createElement('canvas');
+            waterCanvas.width = 32;
+            waterCanvas.height = 32;
+            const waterCtx = waterCanvas.getContext('2d');
+            
+            // Water base
+            waterCtx.fillStyle = '#4169e1';
+            waterCtx.fillRect(0, 0, 32, 32);
+            
+            // Water ripples
+            waterCtx.fillStyle = '#6495ed';
+            waterCtx.fillRect(4, 8, 24, 2);
+            waterCtx.fillRect(6, 16, 20, 2);
+            waterCtx.fillRect(8, 24, 16, 2);
+            
+            // Water highlights
+            waterCtx.fillStyle = '#87ceeb';
+            waterCtx.fillRect(8, 6, 16, 1);
+            waterCtx.fillRect(10, 14, 12, 1);
+            waterCtx.fillRect(12, 22, 8, 1);
+            
+            sprites.city.water = waterCanvas;
+            
+            // Create concrete/pavement terrain
+            const concreteCanvas = document.createElement('canvas');
+            concreteCanvas.width = 32;
+            concreteCanvas.height = 32;
+            const concreteCtx = concreteCanvas.getContext('2d');
+            
+            // Concrete base
+            concreteCtx.fillStyle = '#696969';
+            concreteCtx.fillRect(0, 0, 32, 32);
+            
+            // Concrete texture (cracks and weathering)
+            concreteCtx.fillStyle = '#778899';
+            for (let i = 0; i < 12; i++) {
+                const x = Math.floor(Math.random() * 30);
+                const y = Math.floor(Math.random() * 30);
+                concreteCtx.fillRect(x, y, 2, 1);
+            }
+            
+            // Some darker stains
+            concreteCtx.fillStyle = '#2f4f4f';
+            for (let i = 0; i < 6; i++) {
+                const x = Math.floor(Math.random() * 28);
+                const y = Math.floor(Math.random() * 28);
+                concreteCtx.fillRect(x, y, 3, 2);
+            }
+            
+            sprites.city.concrete = concreteCanvas;
+            
+            // Create park/garden terrain
+            const parkCanvas = document.createElement('canvas');
+            parkCanvas.width = 32;
+            parkCanvas.height = 32;
+            const parkCtx = parkCanvas.getContext('2d');
+            
+            // Park base (lighter grass)
+            parkCtx.fillStyle = '#7cfc00';
+            parkCtx.fillRect(0, 0, 32, 32);
+            
+            // Flower patches
+            parkCtx.fillStyle = '#ff69b4';
+            parkCtx.fillRect(4, 4, 2, 2);
+            parkCtx.fillRect(26, 8, 2, 2);
+            parkCtx.fillRect(12, 20, 2, 2);
+            parkCtx.fillRect(20, 24, 2, 2);
+            
+            parkCtx.fillStyle = '#ffff00';
+            parkCtx.fillRect(8, 6, 2, 2);
+            parkCtx.fillRect(16, 12, 2, 2);
+            parkCtx.fillRect(6, 26, 2, 2);
+            
+            parkCtx.fillStyle = '#ff4500';
+            parkCtx.fillRect(22, 6, 2, 2);
+            parkCtx.fillRect(10, 16, 2, 2);
+            parkCtx.fillRect(24, 22, 2, 2);
+            
+            sprites.city.park = parkCanvas;
+            
+            // Create vertical road tile
+            const roadVerticalCanvas = document.createElement('canvas');
+            roadVerticalCanvas.width = 32;
+            roadVerticalCanvas.height = 32;
+            const roadVerticalCtx = roadVerticalCanvas.getContext('2d');
             
             // Road base
-            roadCtx.fillStyle = '#4a4a4a';
-            roadCtx.fillRect(0, 0, 32, 32);
+            roadVerticalCtx.fillStyle = '#4a4a4a';
+            roadVerticalCtx.fillRect(0, 0, 32, 32);
             
-            // Road markings
-            roadCtx.fillStyle = '#ffff00';
-            roadCtx.fillRect(14, 2, 4, 4);
-            roadCtx.fillRect(14, 10, 4, 4);
-            roadCtx.fillRect(14, 18, 4, 4);
-            roadCtx.fillRect(14, 26, 4, 4);
+            // Vertical road markings (dotted line down the middle)
+            roadVerticalCtx.fillStyle = '#ffff00';
+            roadVerticalCtx.fillRect(14, 2, 4, 4);
+            roadVerticalCtx.fillRect(14, 10, 4, 4);
+            roadVerticalCtx.fillRect(14, 18, 4, 4);
+            roadVerticalCtx.fillRect(14, 26, 4, 4);
             
-            sprites.city.road = roadCanvas;
+            sprites.city.roadVertical = roadVerticalCanvas;
             
-            // Create house sprite
+            // Create horizontal road tile
+            const roadHorizontalCanvas = document.createElement('canvas');
+            roadHorizontalCanvas.width = 32;
+            roadHorizontalCanvas.height = 32;
+            const roadHorizontalCtx = roadHorizontalCanvas.getContext('2d');
+            
+            // Road base
+            roadHorizontalCtx.fillStyle = '#4a4a4a';
+            roadHorizontalCtx.fillRect(0, 0, 32, 32);
+            
+            // Horizontal road markings (dotted line across the middle)
+            roadHorizontalCtx.fillStyle = '#ffff00';
+            roadHorizontalCtx.fillRect(2, 14, 4, 4);
+            roadHorizontalCtx.fillRect(10, 14, 4, 4);
+            roadHorizontalCtx.fillRect(18, 14, 4, 4);
+            roadHorizontalCtx.fillRect(26, 14, 4, 4);
+            
+            sprites.city.roadHorizontal = roadHorizontalCanvas;
+            
+            // Create intersection road tile
+            const roadIntersectionCanvas = document.createElement('canvas');
+            roadIntersectionCanvas.width = 32;
+            roadIntersectionCanvas.height = 32;
+            const roadIntersectionCtx = roadIntersectionCanvas.getContext('2d');
+            
+            // Road base
+            roadIntersectionCtx.fillStyle = '#4a4a4a';
+            roadIntersectionCtx.fillRect(0, 0, 32, 32);
+            
+            // No center lines at intersections for realism
+            // Add subtle intersection markings
+            roadIntersectionCtx.fillStyle = '#3a3a3a';
+            roadIntersectionCtx.fillRect(12, 12, 8, 8);
+            
+            sprites.city.roadIntersection = roadIntersectionCanvas;
+            
+            // Create multiple building types for variety
+            
+            // Create house sprite (residential)
             const houseCanvas = document.createElement('canvas');
             houseCanvas.width = 64;
             houseCanvas.height = 64;
             const houseCtx = houseCanvas.getContext('2d');
             
+            // House shadow for depth
+            houseCtx.fillStyle = '#4a4a4a';
+            houseCtx.fillRect(10, 26, 48, 32);
+            
             // House base
-            houseCtx.fillStyle = '#8b4513';
+            houseCtx.fillStyle = '#cd853f';
             houseCtx.fillRect(8, 24, 48, 32);
+            
+            // House wall shading
+            houseCtx.fillStyle = '#a0522d';
+            houseCtx.fillRect(48, 26, 8, 30);
+            
+            // Roof shadow
+            houseCtx.fillStyle = '#8b4513';
+            houseCtx.fillRect(6, 18, 56, 16);
             
             // Roof
             houseCtx.fillStyle = '#d2691e';
             houseCtx.fillRect(4, 16, 56, 16);
             
+            // Roof shading
+            houseCtx.fillStyle = '#b8860b';
+            houseCtx.fillRect(4, 16, 56, 4);
+            houseCtx.fillRect(50, 20, 10, 12);
+            
             // Door
             houseCtx.fillStyle = '#654321';
             houseCtx.fillRect(28, 36, 8, 20);
+            
+            // Door frame
+            houseCtx.fillStyle = '#8b4513';
+            houseCtx.fillRect(27, 35, 10, 1);
+            houseCtx.fillRect(27, 35, 1, 21);
+            houseCtx.fillRect(36, 35, 1, 21);
+            
+            // Door handle
+            houseCtx.fillStyle = '#ffd700';
+            houseCtx.fillRect(34, 45, 1, 2);
             
             // Windows
             houseCtx.fillStyle = '#87ceeb';
@@ -327,6 +567,18 @@
             
             // Window frames
             houseCtx.fillStyle = '#ffffff';
+            houseCtx.fillRect(13, 29, 10, 1);
+            houseCtx.fillRect(13, 29, 1, 10);
+            houseCtx.fillRect(22, 29, 1, 10);
+            houseCtx.fillRect(13, 38, 10, 1);
+            
+            houseCtx.fillRect(41, 29, 10, 1);
+            houseCtx.fillRect(41, 29, 1, 10);
+            houseCtx.fillRect(50, 29, 1, 10);
+            houseCtx.fillRect(41, 38, 10, 1);
+            
+            // Window cross-bars
+            houseCtx.fillStyle = '#ffffff';
             houseCtx.fillRect(16, 32, 4, 1);
             houseCtx.fillRect(18, 30, 1, 8);
             houseCtx.fillRect(44, 32, 4, 1);
@@ -334,26 +586,263 @@
             
             sprites.city.house = houseCanvas;
             
-            // Create tree sprite
-            const treeCanvas = document.createElement('canvas');
-            treeCanvas.width = 32;
-            treeCanvas.height = 48;
-            const treeCtx = treeCanvas.getContext('2d');
+            // Create office building sprite
+            const officeCanvas = document.createElement('canvas');
+            officeCanvas.width = 64;
+            officeCanvas.height = 96;
+            const officeCtx = officeCanvas.getContext('2d');
+            
+            // Building shadow
+            officeCtx.fillStyle = '#2a2a2a';
+            officeCtx.fillRect(6, 18, 54, 76);
+            
+            // Building base
+            officeCtx.fillStyle = '#708090';
+            officeCtx.fillRect(4, 16, 54, 76);
+            
+            // Building shading
+            officeCtx.fillStyle = '#556b2f';
+            officeCtx.fillRect(48, 18, 10, 74);
+            
+            // Multiple floors of windows
+            officeCtx.fillStyle = '#87ceeb';
+            for (let floor = 0; floor < 5; floor++) {
+                const floorY = 24 + floor * 12;
+                // Left windows
+                officeCtx.fillRect(8, floorY, 6, 6);
+                officeCtx.fillRect(18, floorY, 6, 6);
+                // Right windows
+                officeCtx.fillRect(32, floorY, 6, 6);
+                officeCtx.fillRect(42, floorY, 6, 6);
+            }
+            
+            // Window frames
+            officeCtx.fillStyle = '#c0c0c0';
+            for (let floor = 0; floor < 5; floor++) {
+                const floorY = 24 + floor * 12;
+                // Window outlines
+                officeCtx.fillRect(7, floorY - 1, 8, 1);
+                officeCtx.fillRect(7, floorY + 6, 8, 1);
+                officeCtx.fillRect(17, floorY - 1, 8, 1);
+                officeCtx.fillRect(17, floorY + 6, 8, 1);
+                officeCtx.fillRect(31, floorY - 1, 8, 1);
+                officeCtx.fillRect(31, floorY + 6, 8, 1);
+                officeCtx.fillRect(41, floorY - 1, 8, 1);
+                officeCtx.fillRect(41, floorY + 6, 8, 1);
+            }
+            
+            // Entrance
+            officeCtx.fillStyle = '#4a4a4a';
+            officeCtx.fillRect(26, 80, 12, 12);
+            
+            sprites.city.office = officeCanvas;
+            
+            // Create shop sprite
+            const shopCanvas = document.createElement('canvas');
+            shopCanvas.width = 64;
+            shopCanvas.height = 48;
+            const shopCtx = shopCanvas.getContext('2d');
+            
+            // Shop shadow
+            shopCtx.fillStyle = '#3a3a3a';
+            shopCtx.fillRect(4, 10, 56, 36);
+            
+            // Shop base
+            shopCtx.fillStyle = '#dc143c';
+            shopCtx.fillRect(2, 8, 56, 36);
+            
+            // Shop shading
+            shopCtx.fillStyle = '#b22222';
+            shopCtx.fillRect(48, 10, 10, 34);
+            
+            // Awning
+            shopCtx.fillStyle = '#ff6347';
+            shopCtx.fillRect(0, 24, 64, 8);
+            
+            // Awning stripes
+            shopCtx.fillStyle = '#ffffff';
+            for (let i = 0; i < 8; i++) {
+                shopCtx.fillRect(i * 8, 26, 4, 4);
+            }
+            
+            // Large shop window
+            shopCtx.fillStyle = '#87ceeb';
+            shopCtx.fillRect(8, 12, 32, 12);
+            
+            // Window frame
+            shopCtx.fillStyle = '#8b4513';
+            shopCtx.fillRect(7, 11, 34, 1);
+            shopCtx.fillRect(7, 24, 34, 1);
+            shopCtx.fillRect(7, 11, 1, 14);
+            shopCtx.fillRect(40, 11, 1, 14);
+            
+            // Shop door
+            shopCtx.fillStyle = '#654321';
+            shopCtx.fillRect(44, 12, 8, 20);
+            
+            sprites.city.shop = shopCanvas;
+            
+            // Create multiple tree types for variety
+            
+            // Create oak tree sprite
+            const treeOakCanvas = document.createElement('canvas');
+            treeOakCanvas.width = 48;
+            treeOakCanvas.height = 64;
+            const treeOakCtx = treeOakCanvas.getContext('2d');
+            
+            // Tree shadow
+            treeOakCtx.fillStyle = '#4a4a4a';
+            treeOakCtx.fillRect(6, 40, 36, 24);
             
             // Tree trunk
-            treeCtx.fillStyle = '#8b4513';
-            treeCtx.fillRect(12, 32, 8, 16);
+            treeOakCtx.fillStyle = '#8b4513';
+            treeOakCtx.fillRect(18, 38, 12, 24);
             
-            // Tree foliage
-            treeCtx.fillStyle = '#228b22';
-            treeCtx.fillRect(6, 16, 20, 20);
+            // Trunk shading
+            treeOakCtx.fillStyle = '#654321';
+            treeOakCtx.fillRect(24, 40, 6, 22);
+            
+            // Trunk texture
+            treeOakCtx.fillStyle = '#a0522d';
+            treeOakCtx.fillRect(20, 42, 2, 4);
+            treeOakCtx.fillRect(22, 48, 2, 4);
+            treeOakCtx.fillRect(20, 54, 2, 4);
+            
+            // Tree foliage base
+            treeOakCtx.fillStyle = '#228b22';
+            treeOakCtx.fillRect(6, 12, 36, 32);
+            
+            // Foliage clusters for depth
+            treeOakCtx.fillStyle = '#32cd32';
+            treeOakCtx.fillRect(8, 14, 14, 12);
+            treeOakCtx.fillStyle = '#2e8b57';
+            treeOakCtx.fillRect(26, 16, 14, 12);
+            treeOakCtx.fillStyle = '#32cd32';
+            treeOakCtx.fillRect(12, 26, 16, 10);
+            treeOakCtx.fillStyle = '#228b22';
+            treeOakCtx.fillRect(20, 34, 12, 8);
             
             // Foliage highlights
-            treeCtx.fillStyle = '#32cd32';
-            treeCtx.fillRect(8, 18, 16, 4);
-            treeCtx.fillRect(10, 22, 12, 4);
+            treeOakCtx.fillStyle = '#90ee90';
+            treeOakCtx.fillRect(10, 16, 8, 6);
+            treeOakCtx.fillRect(28, 18, 8, 6);
+            treeOakCtx.fillRect(16, 28, 10, 6);
             
-            sprites.city.tree = treeCanvas;
+            sprites.city.treeOak = treeOakCanvas;
+            
+            // Create pine tree sprite
+            const treePineCanvas = document.createElement('canvas');
+            treePineCanvas.width = 32;
+            treePineCanvas.height = 80;
+            const treePineCtx = treePineCanvas.getContext('2d');
+            
+            // Tree shadow
+            treePineCtx.fillStyle = '#3a3a3a';
+            treePineCtx.fillRect(6, 56, 20, 24);
+            
+            // Tree trunk
+            treePineCtx.fillStyle = '#8b4513';
+            treePineCtx.fillRect(12, 54, 8, 24);
+            
+            // Trunk shading
+            treePineCtx.fillStyle = '#654321';
+            treePineCtx.fillRect(16, 56, 4, 22);
+            
+            // Pine layers (bottom to top)
+            treePineCtx.fillStyle = '#006400';
+            treePineCtx.fillRect(4, 42, 24, 16); // Bottom layer
+            treePineCtx.fillStyle = '#228b22';
+            treePineCtx.fillRect(6, 32, 20, 14); // Middle layer
+            treePineCtx.fillStyle = '#32cd32';
+            treePineCtx.fillRect(8, 22, 16, 14); // Upper layer
+            treePineCtx.fillStyle = '#90ee90';
+            treePineCtx.fillRect(10, 12, 12, 14); // Top layer
+            
+            // Pine highlights
+            treePineCtx.fillStyle = '#98fb98';
+            treePineCtx.fillRect(6, 44, 4, 8);
+            treePineCtx.fillRect(22, 44, 4, 8);
+            treePineCtx.fillRect(8, 34, 4, 6);
+            treePineCtx.fillRect(20, 34, 4, 6);
+            treePineCtx.fillRect(12, 24, 8, 4);
+            
+            sprites.city.treePine = treePineCanvas;
+            
+            // Create palm tree sprite
+            const treePalmCanvas = document.createElement('canvas');
+            treePalmCanvas.width = 64;
+            treePalmCanvas.height = 96;
+            const treePalmCtx = treePalmCanvas.getContext('2d');
+            
+            // Tree shadow
+            treePalmCtx.fillStyle = '#4a4a4a';
+            treePalmCtx.fillRect(10, 68, 44, 28);
+            
+            // Palm trunk (curved)
+            treePalmCtx.fillStyle = '#daa520';
+            treePalmCtx.fillRect(26, 66, 12, 28);
+            treePalmCtx.fillRect(24, 56, 12, 12);
+            treePalmCtx.fillStyle = '#b8860b';
+            treePalmCtx.fillRect(30, 68, 6, 26);
+            treePalmCtx.fillRect(28, 58, 6, 10);
+            
+            // Trunk rings
+            treePalmCtx.fillStyle = '#cd853f';
+            for (let i = 0; i < 6; i++) {
+                treePalmCtx.fillRect(26, 70 + i * 4, 12, 1);
+            }
+            
+            // Palm fronds
+            treePalmCtx.fillStyle = '#228b22';
+            // Top fronds
+            treePalmCtx.fillRect(8, 24, 20, 8);
+            treePalmCtx.fillRect(36, 24, 20, 8);
+            // Side fronds
+            treePalmCtx.fillRect(2, 36, 24, 6);
+            treePalmCtx.fillRect(38, 36, 24, 6);
+            // Lower fronds
+            treePalmCtx.fillRect(12, 48, 16, 6);
+            treePalmCtx.fillRect(36, 48, 16, 6);
+            
+            // Frond highlights
+            treePalmCtx.fillStyle = '#32cd32';
+            treePalmCtx.fillRect(10, 26, 16, 4);
+            treePalmCtx.fillRect(38, 26, 16, 4);
+            treePalmCtx.fillRect(4, 38, 20, 2);
+            treePalmCtx.fillRect(40, 38, 20, 2);
+            
+            sprites.city.treePalm = treePalmCanvas;
+            
+            // Create bush sprite
+            const bushCanvas = document.createElement('canvas');
+            bushCanvas.width = 32;
+            bushCanvas.height = 24;
+            const bushCtx = bushCanvas.getContext('2d');
+            
+            // Bush shadow
+            bushCtx.fillStyle = '#4a4a4a';
+            bushCtx.fillRect(2, 14, 28, 10);
+            
+            // Bush base
+            bushCtx.fillStyle = '#228b22';
+            bushCtx.fillRect(4, 12, 24, 12);
+            
+            // Bush clusters
+            bushCtx.fillStyle = '#32cd32';
+            bushCtx.fillRect(6, 8, 8, 8);
+            bushCtx.fillRect(18, 8, 8, 8);
+            bushCtx.fillRect(12, 4, 8, 8);
+            
+            // Bush highlights
+            bushCtx.fillStyle = '#90ee90';
+            bushCtx.fillRect(8, 10, 4, 4);
+            bushCtx.fillRect(20, 10, 4, 4);
+            bushCtx.fillRect(14, 6, 4, 4);
+            
+            sprites.city.bush = bushCanvas;
+            
+            // Alias for backward compatibility
+            sprites.city.tree = treeOakCanvas;
         }
 
         // Create vehicle sprites
@@ -440,15 +929,41 @@
             for (let y = 0; y < mapHeight; y++) {
                 cityMap[y] = [];
                 for (let x = 0; x < mapWidth; x++) {
-                    // Create a varied city layout
-                    if (x % 4 === 0 || y % 4 === 0) {
-                        cityMap[y][x] = 'road';
-                    } else if ((x + y) % 6 === 0) {
-                        cityMap[y][x] = 'house';
+                    // Create a varied city layout with proper road types
+                    if (x % 4 === 0 && y % 4 === 0) {
+                        // Intersections
+                        cityMap[y][x] = 'roadIntersection';
+                    } else if (x % 4 === 0) {
+                        // Vertical roads
+                        cityMap[y][x] = 'roadVertical';
+                    } else if (y % 4 === 0) {
+                        // Horizontal roads
+                        cityMap[y][x] = 'roadHorizontal';
                     } else if ((x + y) % 8 === 0) {
-                        cityMap[y][x] = 'tree';
+                        cityMap[y][x] = 'house';
+                    } else if ((x + y) % 7 === 0) {
+                        cityMap[y][x] = 'office';
+                    } else if ((x + y) % 9 === 0) {
+                        cityMap[y][x] = 'shop';
+                    } else if ((x + y) % 6 === 0) {
+                        // Randomly assign different tree types
+                        const treeTypes = ['treeOak', 'treePine', 'treePalm', 'bush'];
+                        const treeIndex = (x * 3 + y * 7) % treeTypes.length;
+                        cityMap[y][x] = treeTypes[treeIndex];
                     } else {
-                        cityMap[y][x] = 'grass';
+                        // Add terrain variety
+                        const terrainValue = (x * 5 + y * 3) % 20;
+                        if (terrainValue < 12) {
+                            cityMap[y][x] = 'grass';
+                        } else if (terrainValue < 15) {
+                            cityMap[y][x] = 'park';
+                        } else if (terrainValue < 17) {
+                            cityMap[y][x] = 'dirt';
+                        } else if (terrainValue < 18) {
+                            cityMap[y][x] = 'water';
+                        } else {
+                            cityMap[y][x] = 'concrete';
+                        }
                     }
                 }
             }
